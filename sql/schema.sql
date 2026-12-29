@@ -37,7 +37,7 @@ CREATE TABLE major (
     id          BIGINT UNSIGNED NOT NULL AUTO_INCREMENT COMMENT '主键',
     major_code  VARCHAR(20)  NOT NULL COMMENT '专业代码',
     major_name  VARCHAR(50)  NOT NULL COMMENT '专业名称',
-    department  VARCHAR(50)  NOT NULL DEFAULT '信息工程学院' COMMENT '所属院系',
+    department  VARCHAR(50)  NOT NULL DEFAULT '工业软件学院' COMMENT '所属院系',
     create_time DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT '创建时间',
     PRIMARY KEY (id),
     UNIQUE KEY uk_major_code (major_code)
@@ -70,7 +70,7 @@ CREATE TABLE teacher (
     name        VARCHAR(50)  NOT NULL COMMENT '姓名',
     gender      VARCHAR(4)   NOT NULL DEFAULT '男' COMMENT '性别',
     title       VARCHAR(20)  NOT NULL DEFAULT '讲师' COMMENT '职称：教授/副教授/讲师/助教',
-    department  VARCHAR(50)  NOT NULL DEFAULT '信息工程学院' COMMENT '所属院系',
+    department  VARCHAR(50)  NOT NULL DEFAULT '工业软件学院' COMMENT '所属院系',
     phone       VARCHAR(20)  DEFAULT NULL COMMENT '联系电话',
     PRIMARY KEY (id),
     UNIQUE KEY uk_teacher_no (teacher_no),

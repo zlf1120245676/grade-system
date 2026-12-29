@@ -112,7 +112,7 @@ async function loadClasses() {
 }
 
 function openMajor(row) {
-  majorForm.value = row ? { ...row } : { majorCode: '', majorName: '', department: '信息工程学院' }
+  majorForm.value = row ? { ...row } : { majorCode: '', majorName: '', department: '工业软件学院' }
   majorDialog.value = true
 }
 async function saveMajor() {

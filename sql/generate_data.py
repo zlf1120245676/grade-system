@@ -70,9 +70,9 @@ W("")
 
 # ---------------- 专业 ----------------
 majors = [
-    (1, "080901", "计算机科学与技术", "信息工程学院"),
-    (2, "080902", "软件工程", "信息工程学院"),
-    (3, "080910T", "数据科学与大数据技术", "信息工程学院"),
+    (1, "080901", "计算机科学与技术", "工业软件学院"),
+    (2, "080902", "软件工程", "工业软件学院"),
+    (3, "080910T", "数据科学与大数据技术", "工业软件学院"),
 ]
 W("INSERT INTO major (id,major_code,major_name,department) VALUES")
 W(",\n".join(f"({i},'{c}','{n}','{d}')" for i, c, n, d in majors) + ";")
@@ -112,7 +112,7 @@ W("INSERT INTO teacher (id,user_id,teacher_no,name,gender,title,department,phone
 trows = []
 for ti in range(1, 13):
     gender = "男" if ti in (1, 3, 5, 7, 9, 11) else "女"
-    trows.append(f"({ti},{1+ti},'T{ti:03d}','{teacher_names[ti-1]}','{gender}','{titles[ti-1]}','信息工程学院','{phone()}')")
+    trows.append(f"({ti},{1+ti},'T{ti:03d}','{teacher_names[ti-1]}','{gender}','{titles[ti-1]}','工业软件学院','{phone()}')")
 W(",\n".join(trows) + ";")
 W("")
 

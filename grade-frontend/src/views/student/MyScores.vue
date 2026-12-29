@@ -2,11 +2,9 @@
   <div class="page-container">
     <el-row :gutter="16" style="margin-bottom:16px">
       <el-col :xs="12" :sm="6" v-for="card in cards" :key="card.label">
-        <div class="stat-card" :style="{ background: card.color, marginBottom: '12px' }">
-          <div>
-            <div class="stat-value">{{ card.value }}</div>
-            <div class="stat-label">{{ card.label }}</div>
-          </div>
+        <div class="summary-card">
+          <div class="summary-value">{{ card.value }}</div>
+          <div class="summary-label">{{ card.label }}</div>
         </div>
       </el-col>
     </el-row>
@@ -58,10 +56,10 @@ const records = ref([])
 const summary = ref({})
 
 const cards = ref([
-  { label: '已出成绩课程', value: 0, color: 'linear-gradient(135deg,#36d1dc,#5b86e5)' },
-  { label: '获得学分', value: 0, color: 'linear-gradient(135deg,#11998e,#38ef7d)' },
-  { label: '平均分', value: 0, color: 'linear-gradient(135deg,#f7971e,#ffd200)' },
-  { label: '平均绩点 GPA', value: 0, color: 'linear-gradient(135deg,#8e2de2,#4a00e0)' }
+  { label: '已出成绩课程', value: 0 },
+  { label: '获得学分', value: 0 },
+  { label: '平均分', value: 0 },
+  { label: '平均绩点 GPA', value: 0 }
 ])
 
 function levelType(level) {
@@ -83,3 +81,26 @@ onMounted(async () => {
   }
 })
 </script>
+
+<style scoped>
+.summary-card {
+  margin-bottom: 12px;
+  padding: 18px 20px;
+  background: #fff;
+  border: 1px solid #e5e9f2;
+  border-radius: 12px;
+}
+
+.summary-value {
+  font-size: 28px;
+  line-height: 1.2;
+  font-weight: 700;
+  color: #1f2d3d;
+}
+
+.summary-label {
+  margin-top: 4px;
+  font-size: 14px;
+  color: #6b778c;
+}
+</style>

@@ -82,7 +82,7 @@ async function loadData() {
 function openDialog(row) {
   form.value = row
     ? { ...row }
-    : { teacherNo: '', name: '', gender: '男', title: '讲师', department: '信息工程学院', phone: '' }
+    : { teacherNo: '', name: '', gender: '男', title: '讲师', department: '工业软件学院', phone: '' }
   dialogVisible.value = true
 }
 async function save() {
