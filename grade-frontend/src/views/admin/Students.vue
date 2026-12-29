@@ -22,7 +22,6 @@
         <el-table-column prop="majorName" label="专业" min-width="170" />
         <el-table-column prop="className" label="班级" width="130" />
         <el-table-column prop="enrollmentYear" label="入学年份" width="100" align="center" />
-        <el-table-column prop="phone" label="联系电话" width="140" />
         <el-table-column label="操作" width="210" align="center" fixed="right">
           <template #default="{ row }">
             <el-button link type="primary" @click="openDialog(row)">编辑</el-button>

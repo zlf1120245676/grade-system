@@ -14,7 +14,6 @@
         <el-table-column prop="gender" label="性别" width="70" align="center" />
         <el-table-column prop="title" label="职称" width="110" />
         <el-table-column prop="department" label="所属院系" min-width="170" />
-        <el-table-column prop="phone" label="联系电话" width="140" />
         <el-table-column label="操作" width="210" align="center" fixed="right">
           <template #default="{ row }">
             <el-button link type="primary" @click="openDialog(row)">编辑</el-button>
