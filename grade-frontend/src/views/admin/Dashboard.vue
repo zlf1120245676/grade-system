@@ -1,15 +1,25 @@
 <template>
-  <div class="page-container">
-    <div class="card-row">
-      <div class="card-col" v-for="card in cards" :key="card.label">
-        <div class="stat-card" :style="{ background: card.color }">
-          <div>
-            <div class="stat-value">{{ card.value }}</div>
-            <div class="stat-label">{{ card.label }}</div>
+  <div class="page-container dashboard-page">
+    <div class="stat-grid">
+      <button
+        v-for="card in cards"
+        :key="card.label"
+        type="button"
+        class="stat-card"
+        @click="goPage(card.path)"
+      >
+        <div class="stat-main">
+          <div class="stat-value">{{ card.value }}</div>
+          <div class="stat-label">{{ card.label }}</div>
+          <div class="stat-hint">
+            查看详情
+            <el-icon size="13"><ArrowRight /></el-icon>
           </div>
-          <el-icon size="34" opacity="0.55"><component :is="card.icon" /></el-icon>
         </div>
-      </div>
+        <div class="stat-icon" :class="`tone-${card.tone}`">
+          <el-icon :size="23"><component :is="card.icon" /></el-icon>
+        </div>
+      </button>
     </div>
 
     <el-row :gutter="16">
@@ -25,7 +35,7 @@
       </el-col>
     </el-row>
 
-    <el-card shadow="never" style="margin-top:16px" header="各班级平均分对比">
+    <el-card shadow="never" class="class-chart-card" header="各班级平均分对比">
       <div ref="classChart" class="chart-box"></div>
     </el-card>
   </div>
@@ -33,9 +43,11 @@
 
 <script setup>
 import { ref, onMounted, onBeforeUnmount, nextTick } from 'vue'
+import { useRouter } from 'vue-router'
 import * as echarts from 'echarts'
 import request from '../../utils/request'
 
+const router = useRouter()
 const overview = ref({})
 const majorChart = ref()
 const scoreChart = ref()
@@ -43,22 +55,58 @@ const classChart = ref()
 let charts = []
 
 const cards = ref([
-  { label: '学生总数', value: 0, icon: 'User', color: 'linear-gradient(135deg,#36d1dc,#5b86e5)' },
-  { label: '教师总数', value: 0, icon: 'Avatar', color: 'linear-gradient(135deg,#f7971e,#ffd200)' },
-  { label: '课程总数', value: 0, icon: 'Reading', color: 'linear-gradient(135deg,#11998e,#38ef7d)' },
-  { label: '开课班数', value: 0, icon: 'Calendar', color: 'linear-gradient(135deg,#8e2de2,#4a00e0)' },
-  { label: '成绩记录', value: 0, icon: 'Document', color: 'linear-gradient(135deg,#eb3349,#f45c43)' }
+  { label: '学生总数', value: 0, icon: 'User', tone: 'blue', path: '/admin/students' },
+  { label: '教师总数', value: 0, icon: 'Avatar', tone: 'green', path: '/admin/teachers' },
+  { label: '课程总数', value: 0, icon: 'Reading', tone: 'orange', path: '/admin/courses' },
+  { label: '开课班数', value: 0, icon: 'Calendar', tone: 'purple', path: '/admin/teachings' },
+  { label: '成绩记录', value: 0, icon: 'Document', tone: 'red', path: '/admin/teachings' }
 ])
 
-function renderPie(data) {
+function goPage(path) {
+  router.push(path)
+}
+
+const axisStyle = {
+  axisLine: { lineStyle: { color: '#dcdfe6' } },
+  axisLabel: { color: '#606266' },
+  splitLine: { lineStyle: { color: '#eef0f4' } }
+}
+
+function renderMajor(data) {
   const chart = echarts.init(majorChart.value)
   chart.setOption({
-    tooltip: { trigger: 'item' },
-    legend: { bottom: 0 },
+    tooltip: {
+      trigger: 'axis',
+      axisPointer: { type: 'shadow' },
+      formatter: (params) => `${params[0].name}：${params[0].value}人`
+    },
+    grid: { left: 16, right: 52, top: 18, bottom: 24, containLabel: true },
+    xAxis: {
+      type: 'value',
+      minInterval: 1,
+      ...axisStyle
+    },
+    yAxis: {
+      type: 'category',
+      data: data.map((d) => d.name),
+      axisTick: { show: false },
+      axisLine: axisStyle.axisLine,
+      axisLabel: axisStyle.axisLabel
+    },
     series: [{
-      type: 'pie', radius: ['42%', '68%'],
-      data: data.map((d) => ({ name: d.name, value: Number(d.value) })),
-      label: { formatter: '{b}: {c}人' }
+      type: 'bar',
+      data: data.map((d) => Number(d.value)),
+      barWidth: 18,
+      itemStyle: {
+        color: '#409eff',
+        borderRadius: [0, 4, 4, 0]
+      },
+      label: {
+        show: true,
+        position: 'right',
+        color: '#606266',
+        formatter: '{c}人'
+      }
     }]
   })
   charts.push(chart)
@@ -70,17 +118,28 @@ function renderScore(data) {
   const vals = ['excellent', 'good', 'medium', 'pass', 'fail'].map((k) => Number(data[k] || 0))
   chart.setOption({
     tooltip: { trigger: 'axis' },
-    xAxis: { type: 'category', data: names, axisLabel: { interval: 0, fontSize: 11 } },
-    yAxis: { type: 'value' },
+    grid: { left: 44, right: 24, top: 28, bottom: 56 },
+    xAxis: {
+      type: 'category',
+      data: names,
+      axisLabel: { interval: 0, fontSize: 11, color: '#606266' },
+      axisLine: axisStyle.axisLine,
+      axisTick: { show: false }
+    },
+    yAxis: {
+      type: 'value',
+      minInterval: 1,
+      ...axisStyle
+    },
     series: [{
-      type: 'bar', data: vals, barWidth: '48%',
+      type: 'bar',
+      data: vals,
+      barWidth: '46%',
       itemStyle: {
-        color: new echarts.graphic.LinearGradient(0, 0, 0, 1, [
-          { offset: 0, color: '#409eff' }, { offset: 1, color: '#79bbff' }
-        ]),
-        borderRadius: [6, 6, 0, 0]
+        color: '#409eff',
+        borderRadius: [4, 4, 0, 0]
       },
-      label: { show: true, position: 'top' }
+      label: { show: true, position: 'top', color: '#606266' }
     }]
   })
   charts.push(chart)
@@ -89,19 +148,49 @@ function renderScore(data) {
 function renderClass(data) {
   const chart = echarts.init(classChart.value)
   chart.setOption({
-    tooltip: { trigger: 'axis' },
-    grid: { left: 50, right: 30, top: 30, bottom: 60 },
-    xAxis: { type: 'category', data: data.map((d) => d.className), axisLabel: { rotate: 25 } },
-    yAxis: { type: 'value', min: 60, max: 90 },
-    series: [{
-      type: 'bar', data: data.map((d) => Number(d.avgScore)), barWidth: '40%',
-      itemStyle: {
-        color: new echarts.graphic.LinearGradient(0, 0, 0, 1, [
-          { offset: 0, color: '#11998e' }, { offset: 1, color: '#38ef7d' }
-        ]),
-        borderRadius: [6, 6, 0, 0]
+    tooltip: {
+      trigger: 'axis',
+      formatter: (params) => {
+        const item = params[0]
+        return `${item.axisValue}<br/>平均分：${Number(item.value).toFixed(1)}`
+      }
+    },
+    grid: { left: 64, right: 36, top: 42, bottom: 68 },
+    xAxis: {
+      type: 'category',
+      boundaryGap: false,
+      data: data.map((d) => d.className),
+      axisLabel: {
+        rotate: 25,
+        margin: 14,
+        color: '#606266',
+        align: 'right',
+        hideOverlap: false
       },
-      label: { show: true, position: 'top', formatter: '{c}' }
+      axisLine: axisStyle.axisLine,
+      axisTick: { show: false }
+    },
+    yAxis: {
+      type: 'value',
+      scale: true,
+      ...axisStyle
+    },
+    series: [{
+      name: '班级平均分',
+      type: 'line',
+      smooth: false,
+      symbol: 'circle',
+      symbolSize: 8,
+      data: data.map((d) => Number(d.avgScore)),
+      lineStyle: { width: 2.5, color: '#409eff' },
+      itemStyle: { color: '#409eff', borderColor: '#fff', borderWidth: 2 },
+      areaStyle: { color: 'rgba(64, 158, 255, 0.08)' },
+      label: {
+        show: true,
+        position: 'top',
+        color: '#606266',
+        formatter: ({ value }) => Number(value).toFixed(1)
+      }
     }]
   })
   charts.push(chart)
@@ -125,7 +214,7 @@ onMounted(async () => {
   cards.value[3].value = o.data.teachingCount
   cards.value[4].value = o.data.enrollmentCount
   await nextTick()
-  renderPie(m.data)
+  renderMajor(m.data)
   renderScore(s.data)
   renderClass(c.data)
   window.addEventListener('resize', resizeAll)
@@ -138,14 +227,131 @@ onBeforeUnmount(() => {
 </script>
 
 <style scoped>
-.card-row {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 16px;
-  margin-bottom: 4px;
+.dashboard-page {
+  --card-border: #e8ebf0;
+  --text-main: #1f2937;
+  --text-secondary: #6b7280;
 }
-.card-col {
-  flex: 1 1 180px;
-  min-width: 180px;
+
+.stat-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+  gap: 16px;
+  margin-bottom: 16px;
+}
+
+.stat-card {
+  width: 100%;
+  padding: 18px 20px;
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  background: #fff;
+  border: 1px solid var(--card-border);
+  border-radius: 12px;
+  color: var(--text-main);
+  text-align: left;
+  cursor: pointer;
+  transition: border-color 0.18s ease, box-shadow 0.18s ease, transform 0.18s ease;
+}
+
+.stat-card:hover {
+  border-color: #b9d6ff;
+  box-shadow: 0 8px 22px rgba(31, 45, 61, 0.08);
+  transform: translateY(-2px);
+}
+
+.stat-card:focus-visible {
+  outline: 2px solid #409eff;
+  outline-offset: 2px;
+}
+
+.stat-value {
+  font-size: 28px;
+  font-weight: 700;
+  line-height: 1.2;
+  color: var(--text-main);
+}
+
+.stat-label {
+  margin-top: 4px;
+  font-size: 14px;
+  color: var(--text-secondary);
+}
+
+.stat-hint {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  margin-top: 12px;
+  font-size: 12px;
+  color: #9aa4b2;
+  transition: color 0.18s ease;
+}
+
+.stat-card:hover .stat-hint,
+.stat-card:focus-visible .stat-hint {
+  color: #409eff;
+}
+
+.stat-icon {
+  width: 42px;
+  height: 42px;
+  flex: 0 0 42px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 10px;
+}
+
+.tone-blue {
+  color: #409eff;
+  background: #ecf5ff;
+}
+
+.tone-green {
+  color: #2ba471;
+  background: #eaf7f0;
+}
+
+.tone-orange {
+  color: #d98a1f;
+  background: #fdf4e6;
+}
+
+.tone-purple {
+  color: #7c5cff;
+  background: #f1edff;
+}
+
+.tone-red {
+  color: #e55757;
+  background: #fdeeee;
+}
+
+.class-chart-card {
+  margin-top: 16px;
+}
+
+@media (max-width: 768px) {
+  .stat-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+
+  .stat-card {
+    padding: 14px;
+  }
+
+  .stat-value {
+    font-size: 24px;
+  }
+
+  .stat-icon {
+    width: 36px;
+    height: 36px;
+    flex-basis: 36px;
+  }
 }
 </style>

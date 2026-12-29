@@ -56,6 +56,7 @@ W("-- 大学成绩管理系统 测试数据（由 generate_data.py 生成，请�
 W("-- 账号: admin / teacher01..teacher12 / 学号, 密码均为 123456")
 W("-- =====================================================================")
 W("USE grade_db;")
+W("SET NAMES utf8mb4;")
 W("SET FOREIGN_KEY_CHECKS = 0;")
 W("TRUNCATE TABLE enrollment;")
 W("TRUNCATE TABLE teaching;")
@@ -79,6 +80,12 @@ W("")
 
 # ---------------- 班级 ----------------
 short = {1: "计科", 2: "软工", 3: "数科"}
+# 各班人数：计科 11+10=21，软工 12+11=23，数科 12+12=24
+class_size = {
+    1: 11, 2: 10,
+    3: 12, 4: 11,
+    5: 12, 6: 12,
+}
 classes = []  # (id, name, grade, major_id)
 cid = 0
 for mi, _, mname, _ in majors:
@@ -116,7 +123,7 @@ user_id = 13
 W("INSERT INTO sys_user (id,username,password,real_name,role,status) VALUES")
 stu_user_rows = []
 for (clid, cname, grade, mi) in classes:
-    for seq in range(1, 11):
+    for seq in range(1, class_size[clid] + 1):
         sid += 1
         user_id += 1
         # 学号: 年级 + 专业码2位 + 班号2位 + 序号2位
