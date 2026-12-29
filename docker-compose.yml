@@ -1,5 +1,3 @@
-version: "3.8"
-
 services:
   mysql:
     image: mysql:8.0
@@ -11,7 +9,8 @@ services:
       TZ: Asia/Shanghai
     command: --character-set-server=utf8mb4 --collation-server=utf8mb4_general_ci
     ports:
-      - "3306:3306"
+      # 宿主机 3306 已被本机 MySQL80 占用，课程演示用 3307 连接容器数据库
+      - "3307:3306"
     volumes:
       - mysql-data:/var/lib/mysql
       # 按文件名顺序执行：先建表，再导入测试数据

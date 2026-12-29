@@ -3,6 +3,7 @@
 -- 账号: admin / teacher01..teacher12 / 学号, 密码均为 123456
 -- =====================================================================
 USE grade_db;
+SET NAMES utf8mb4;
 SET FOREIGN_KEY_CHECKS = 0;
 TRUNCATE TABLE enrollment;
 TRUNCATE TABLE teaching;

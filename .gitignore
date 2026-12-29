@@ -19,5 +19,15 @@ npm-debug.log*
 
 # 日志与系统文件
 *.log
+*.err
+*.log.e
 .DS_Store
 Thumbs.db
+
+# 本机演示用构建上下文与覆盖编排（包含 jar/dist，不进入提交压缩包）
+.deploy/
+docker-compose.local.yml
+
+# 本机排障临时脚本
+/docker-deploy.ps1
+/docker-build-debug.bat

@@ -33,9 +33,11 @@ docker compose up -d --build
 
 - 前端访问：<http://localhost>（Nginx 80 端口）
 - 后端接口：<http://localhost:8080>
-- MySQL：`localhost:3306`，root 密码 `root123`，数据库 `grade_db`
+- MySQL：宿主机连接 `localhost:3307`，容器内部仍为 `mysql:3306`；root 密码 `root123`，数据库 `grade_db`
 
-MySQL 容器首次初始化时会自动按顺序执行 `sql/01-schema.sql`（建表）与 `sql/02-data.sql`（测试数据）。
+> 宿主机映射为 3307 是为了避免与本机已安装的 MySQL 3306 端口冲突；如宿主机 80 或 8080 端口也被占用，可修改 `docker-compose.yml` 中的端口映射。
+
+MySQL 容器首次初始化时会自动按顺序挂载并执行 `sql/schema.sql`（建表）与 `sql/data.sql`（测试数据），脚本开头已设置 `SET NAMES utf8mb4`。
 如已有数据卷需要重新初始化，执行 `docker compose down -v` 后再启动。
 
 ## 四、本地开发运行

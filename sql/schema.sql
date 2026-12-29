@@ -4,6 +4,8 @@
 -- 数据库：grade_db
 -- =====================================================================
 
+SET NAMES utf8mb4;
+
 DROP DATABASE IF EXISTS grade_db;
 CREATE DATABASE grade_db DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci;
 USE grade_db;
