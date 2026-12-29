@@ -14,6 +14,12 @@ const routes = [
         meta: { title: '数据看板', icon: 'DataAnalysis', roles: ['ADMIN'] }
       },
       {
+        path: 'admin/warnings',
+        name: 'AdminWarnings',
+        component: () => import('../views/common/RiskWarnings.vue'),
+        meta: { title: '学业预警', icon: 'Warning', roles: ['ADMIN'] }
+      },
+      {
         path: 'admin/base',
         name: 'AdminBase',
         component: () => import('../views/admin/BaseData.vue'),
@@ -48,6 +54,12 @@ const routes = [
         name: 'TeacherCourses',
         component: () => import('../views/teacher/MyCourses.vue'),
         meta: { title: '我的授课与成绩', icon: 'EditPen', roles: ['TEACHER'] }
+      },
+      {
+        path: 'teacher/warnings',
+        name: 'TeacherWarnings',
+        component: () => import('../views/common/RiskWarnings.vue'),
+        meta: { title: '课程预警', icon: 'Warning', roles: ['TEACHER'] }
       },
       {
         path: 'student/electives',
