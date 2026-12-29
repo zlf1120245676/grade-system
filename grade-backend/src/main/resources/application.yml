@@ -1,0 +1,26 @@
+server:
+  port: 8080
+
+spring:
+  application:
+    name: grade-backend
+  datasource:
+    url: jdbc:mysql://${DB_HOST:localhost}:${DB_PORT:3306}/${DB_NAME:grade_db}?useUnicode=true&characterEncoding=utf8&serverTimezone=Asia/Shanghai&useSSL=false&allowPublicKeyRetrieval=true
+    username: ${DB_USER:root}
+    password: ${DB_PASSWORD:root}
+    driver-class-name: com.mysql.cj.jdbc.Driver
+
+mybatis:
+  configuration:
+    map-underscore-to-camel-case: true
+    log-impl: org.apache.ibatis.logging.stdout.StdOutImpl
+
+jwt:
+  # 生产环境请通过环境变量 JWT_SECRET 覆盖
+  secret: ${JWT_SECRET:grade-system-jwt-secret-key-2026-very-long-enough-for-hs256-0123456789abcdef}
+  # 令牌有效期（毫秒），默认 24 小时
+  expire: 86400000
+
+logging:
+  level:
+    com.example.grade: debug

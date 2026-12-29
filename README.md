@@ -1,0 +1,115 @@
+# 大学成绩管理系统
+
+基于 **Spring Boot 4 + Vue 3 + MyBatis + MySQL 8 + Docker** 的高校成绩管理系统，覆盖管理员、教师、学生三类角色的核心业务流程。
+
+## 一、技术栈
+
+| 层次 | 技术 |
+| --- | --- |
+| 后端 | Java 17、Spring Boot 4.0、Spring MVC、MyBatis、JWT、BCrypt |
+| 前端 | Vue 3、Vite 6、Vue Router、Pinia、Element Plus、ECharts、Axios |
+| 数据库 | MySQL 8.0 |
+| 部署 | Docker、Docker Compose、Nginx |
+
+## 二、演示账号（密码均为 `123456`）
+
+| 角色 | 账号 | 说明 |
+| --- | --- | --- |
+| 管理员 | `admin` | 基础数据、人员、课程、开课、统计看板 |
+| 教师 | `teacher01` ~ `teacher12` | 授课花名册、成绩录入/提交、成绩分布 |
+| 学生 | 学号，如 `2024010101` | 公选课选课/退课、成绩与 GPA 查询 |
+
+测试数据规模：3 个专业、6 个班级、12 名教师、60 名学生、16 门课程、26 个开课班、284 条选课成绩记录。
+
+## 三、Docker 一键部署（推荐）
+
+确保已安装 Docker Desktop / Docker Engine 与 Compose 插件，在项目根目录执行：
+
+```bash
+docker compose up -d --build
+```
+
+首次构建会下载 Maven 与 npm 依赖，约 5~15 分钟。启动后：
+
+- 前端访问：<http://localhost>（Nginx 80 端口）
+- 后端接口：<http://localhost:8080>
+- MySQL：`localhost:3306`，root 密码 `root123`，数据库 `grade_db`
+
+MySQL 容器首次初始化时会自动按顺序执行 `sql/01-schema.sql`（建表）与 `sql/02-data.sql`（测试数据）。
+如已有数据卷需要重新初始化，执行 `docker compose down -v` 后再启动。
+
+## 四、本地开发运行
+
+### 1. 初始化数据库
+
+```sql
+SOURCE sql/schema.sql;
+SOURCE sql/data.sql;
+```
+
+或用命令行：
+
+```bash
+mysql -uroot -p < sql/schema.sql
+mysql -uroot -p < sql/data.sql
+```
+
+### 2. 启动后端
+
+修改 `grade-backend/src/main/resources/application.yml` 中的数据库账号密码，然后：
+
+```bash
+cd grade-backend
+mvn spring-boot:run
+```
+
+后端运行在 `http://localhost:8080`。
+
+### 3. 启动前端
+
+```bash
+cd grade-frontend
+npm install
+npm run dev
+```
+
+前端运行在 `http://localhost:5173`，开发服务器已把 `/api` 代理到 `8080`。
+
+## 五、目录结构
+
+```
+grade-system/
+├── grade-backend/          # Spring Boot 后端
+│   ├── src/main/java/com/example/grade/
+│   │   ├── common/         # 统一响应、异常、常量
+│   │   ├── config/         # Web/跨域/拦截器配置
+│   │   ├── security/       # JWT、登录上下文
+│   │   ├── entity/         # 实体类
+│   │   ├── mapper/         # MyBatis Mapper
+│   │   ├── service/        # 业务逻辑
+│   │   └── controller/     # REST 接口
+│   └── Dockerfile
+├── grade-frontend/         # Vue 3 前端
+│   ├── src/views/          # 管理员/教师/学生页面
+│   ├── src/router/         # 路由与角色守卫
+│   ├── src/store/          # Pinia 用户状态
+│   └── Dockerfile + nginx.conf
+├── sql/
+│   ├── schema.sql          # 建表脚本
+│   ├── data.sql            # 测试数据
+│   └── generate_data.py    # 测试数据生成器
+├── docker-compose.yml
+└── README.md
+```
+
+## 六、主要业务流程
+
+1. 管理员维护专业、班级、课程、教师、学生与开课安排，查看全校统计。
+2. 教师查看本人授课班级花名册，录入平时与期末成绩，系统按占比自动计算总评、绩点与等级，提交后锁定。
+3. 学生可选择跨班公选课、退课，查看已公布成绩、学分、平均分与平均绩点。
+
+## 七、说明
+
+- 成绩绩点采用 4.0 制分段换算，等级为优秀/良好/中等/及格/不及格。
+- 教师提交成绩后该开课班成绩锁定，学生端由“待公布”变为可查询。
+- 生产环境请通过环境变量 `JWT_SECRET`、`DB_PASSWORD` 覆盖默认密钥与数据库密码。
